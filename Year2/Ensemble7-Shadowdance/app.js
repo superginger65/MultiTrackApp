@@ -2,11 +2,12 @@
 let masterTrack = document.getElementById('master-audio');
 const timeline = document.getElementById('timeline');
 
-let trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance Mix With Met.mp3`;
+let trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance mix with Met.mp3`;
 let track1Mute = false;
 let track2Mute = false;
 let track3Mute = false;
 let track4Mute = false;
+let track5Mute = false;
 
   masterTrack.addEventListener('ended', endTracks);
   masterTrack.addEventListener('timeupdate', function() {
@@ -22,7 +23,7 @@ let track4Mute = false;
         location.href = '../index.html';
       }
     }
-  
+
   // Function to toggle mute on a track
   function toggleMute(trackId) {
     const track = document.getElementById(trackId);
@@ -79,38 +80,81 @@ let track4Mute = false;
           muteButton4.classList.remove('mute');
         }
         break;
+      case 5:
+        track5Mute = !track5Mute;
+        const muteButton5 = document.getElementById(`mute-track5`);
+        muteButton5.textContent = track5Mute ? '🔇' : '🔊';
+        if (track5Mute) {
+          muteButton5.classList.add('mute');
+        }
+        else {
+          muteButton5.classList.remove('mute');
+        }
+        break;
     }
-    if (!track1Mute && !track2Mute && !track3Mute && !track4Mute) {
-      trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance Mix With Met.mp3`; 
-    } else if (track1Mute && !track2Mute && !track3Mute && !track4Mute) {
+    if (!track1Mute && !track2Mute && !track3Mute && !track4Mute && !track5Mute) {
+      trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance mix with Met.mp3`;
+    } else if (track1Mute && !track2Mute && !track3Mute && !track4Mute && !track5Mute) {
+      trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR2+3+4 with Met.mp3`;
+    } else if (!track1Mute && track2Mute && !track3Mute && !track4Mute && !track5Mute) {
+      trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR1+3+4 with Met.mp3`;
+    } else if (!track1Mute && !track2Mute && track3Mute && !track4Mute && !track5Mute) {
+      trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR1+2+4 with Met.mp3`;
+    } else if (!track1Mute && !track2Mute && !track3Mute && track4Mute && !track5Mute) {
+      trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR1+2+3 With Met.mp3`;
+    } else if (track1Mute && track2Mute && !track3Mute && !track4Mute && !track5Mute) {
+      trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR3+4 with Met.mp3`;
+    } else if (track1Mute && !track2Mute && track3Mute && !track4Mute && !track5Mute) {
+      trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR2+4 with Met.mp3`;
+    } else if (track1Mute && !track2Mute && !track3Mute && track4Mute && !track5Mute) {
       trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR2+3 With Met.mp3`;
-    } else if (!track1Mute && track2Mute && !track3Mute && !track4Mute) {
+    } else if (!track1Mute && track2Mute && track3Mute && !track4Mute && !track5Mute) {
+      trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR1+4 with Met.mp3`;
+    } else if (!track1Mute && track2Mute && !track3Mute && track4Mute && !track5Mute) {
       trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR1+3 With Met.mp3`;
-    } else if (!track1Mute && !track2Mute && track3Mute && !track4Mute) {
+    } else if (!track1Mute && !track2Mute && track3Mute && track4Mute && !track5Mute) {
       trackToPlay = `Tracks/With Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR1+2  With Met.mp3`;
-    } else if (!track1Mute && !track2Mute && !track3Mute && track4Mute) {
-      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance Mix no Met.mp3`;
-    } else if (track1Mute && track2Mute && !track3Mute && !track4Mute) {
+    } else if (track1Mute && track2Mute && track3Mute && !track4Mute && !track5Mute) {
+      trackToPlay = `Tracks/With Metronome/Singles/Audio 19 Ens 7 Shadowdance GTR4 with Met.mp3`;
+    } else if (track1Mute && track2Mute && !track3Mute && track4Mute && !track5Mute) {
       trackToPlay = `Tracks/With Metronome/Singles/Audio 19 Ens 7 Shadowdance GTR3 With Met.mp3`;
-    } else if (!track1Mute && track2Mute && track3Mute && !track4Mute) {
-      trackToPlay = `Tracks/With Metronome/Singles/Audio 19 Ens 7 Shadowdance GTR1 With Met.mp3`;
-    } else if (!track1Mute && !track2Mute && track3Mute && track4Mute) {
-      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR 1+2 no Met.mp3`;
-    } else if (track1Mute && !track2Mute && track3Mute && !track4Mute) {
+    } else if (track1Mute && !track2Mute && track3Mute && track4Mute && !track5Mute) {
       trackToPlay = `Tracks/With Metronome/Singles/Audio 19 Ens 7 Shadowdance GTR2 With Met.mp3`;
-    } else if (track1Mute && !track2Mute && !track3Mute && track4Mute) {
-      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR 2+3 no Met.mp3`;
-    } else if (!track1Mute && track2Mute && !track3Mute && track4Mute) {
-      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR 1+3 no Met.mp3`;
-    } else if (track1Mute && track2Mute && track3Mute && !track4Mute) {
+    } else if (!track1Mute && track2Mute && track3Mute && track4Mute && !track5Mute) {
+      trackToPlay = `Tracks/With Metronome/Singles/Audio 19 Ens 7 Shadowdance GTR1 With Met.mp3`;
+    } else if (track1Mute && track2Mute && track3Mute && track4Mute && !track5Mute) {
       trackToPlay = `Tracks/With Metronome/Singles/Audio 19 Ens 7 Shadowdance Met With Met.mp3`;
-    } else if (track1Mute && track2Mute && !track3Mute && track4Mute) {
+    } else if (!track1Mute && !track2Mute && !track3Mute && !track4Mute && track5Mute) {
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance Mix no Met.mp3`;
+    } else if (track1Mute && !track2Mute && !track3Mute && !track4Mute && track5Mute) {
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR2+3+4 no Met.mp3`;
+    } else if (!track1Mute && track2Mute && !track3Mute && !track4Mute && track5Mute) {
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR1+3+4 no Met.mp3`;
+    } else if (!track1Mute && !track2Mute && track3Mute && !track4Mute && track5Mute) {
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR1+2+4 no Met.mp3`;
+    } else if (!track1Mute && !track2Mute && !track3Mute && track4Mute && track5Mute) {
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR1+2+3 no Met.mp3`;
+    } else if (track1Mute && track2Mute && !track3Mute && !track4Mute && track5Mute) {
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR3+4 no Met.mp3`;
+    } else if (track1Mute && !track2Mute && track3Mute && !track4Mute && track5Mute) {
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR2+4 no Met.mp3`;
+    } else if (track1Mute && !track2Mute && !track3Mute && track4Mute && track5Mute) {
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR 2+3 no Met.mp3`;
+    } else if (!track1Mute && track2Mute && track3Mute && !track4Mute && track5Mute) {
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR1+4 no Met.mp3`;
+    } else if (!track1Mute && track2Mute && !track3Mute && track4Mute && track5Mute) {
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR 1+3 no Met.mp3`;
+    } else if (!track1Mute && !track2Mute && track3Mute && track4Mute && track5Mute) {
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 19 Ens 7 Shadowdance GTR 1+2 no Met.mp3`;
+    } else if (track1Mute && track2Mute && track3Mute && !track4Mute && track5Mute) {
+      trackToPlay = `Tracks/No Metronome/Singles/Audio 19 Ens 7 Shadowdance GTR4 no Met.mp3`;
+    } else if (track1Mute && track2Mute && !track3Mute && track4Mute && track5Mute) {
       trackToPlay = `Tracks/No Metronome/Singles/Audio 19 Ens 7 Shadowdance GTR 3 no Met.mp3`;
-    } else if (track1Mute && !track2Mute && track3Mute && track4Mute) {
+    } else if (track1Mute && !track2Mute && track3Mute && track4Mute && track5Mute) {
       trackToPlay = `Tracks/No Metronome/Singles/Audio 19 Ens 7 Shadowdance GTR 2 no Met.mp3`;
-    } else if (!track1Mute && track2Mute && track3Mute && track4Mute) {
+    } else if (!track1Mute && track2Mute && track3Mute && track4Mute && track5Mute) {
       trackToPlay = `Tracks/No Metronome/Singles/Audio 19 Ens 7 Shadowdance GTR 1 no Met.mp3`;
-    } else if (track1Mute && track2Mute && track3Mute && track4Mute) {
+    } else if (track1Mute && track2Mute && track3Mute && track4Mute && track5Mute) {
       toggleTrack(trackId, false);
       return;
     }
@@ -130,20 +174,20 @@ let track4Mute = false;
   // Function to change the playback speed based on the input BPM
   function changeSpeed(bpm) {
     const masterTrack = document.getElementById('master-audio');
-    
+
     const baseBpm = 100;
     const speed = bpm / baseBpm;
-    
+
     // Adjust the playback speed
     masterTrack.playbackRate = speed;
   }
-  
+
 
   // Function to play or pause all tracks in sync
   function toggleMasterPlayPause() {
     const masterTrack = document.getElementById('master-audio');
     const masterButton = document.getElementById('master-play-pause');
-    
+
     if (masterTrack.paused) {
       masterTrack.play();
       masterButton.textContent = '⏸︎';
@@ -211,4 +255,3 @@ let track4Mute = false;
       masterTrack.removeEventListener('timeupdate', loopHandler);
     }
   }
-  
