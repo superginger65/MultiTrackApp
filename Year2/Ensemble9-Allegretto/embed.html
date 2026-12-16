@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Allegretto – Audio Player</title>
+  <!-- Compact version for embedding. Generated from index.html by tools/build-embed.mjs: edit index.html, then rebuild. -->
+  <link rel="stylesheet" href="../../embed.css">
+</head>
+<body class="embed">
+  <main class="player">
+    <h1>Allegretto</h1>
+
+    <div class="transport">
+      <button class="timeline" id="restart" onclick="restartTracks()" title="Back to the start">⏮︎</button>
+      <button class="timeline" id="rewind-30" onclick="moveTracks(-30)" title="Back 30 seconds">⏪30s</button>
+      <button class="timeline" id="rewind-10" onclick="moveTracks(-10)" title="Back 10 seconds">⏪10s</button>
+      <button class="timeline play" id="master-play-pause" onclick="toggleMasterPlayPause()" title="Play / pause">⏵︎</button>
+      <button class="timeline" id="fast-forward-10" onclick="moveTracks(10)" title="Forward 10 seconds">⏩10s</button>
+      <button class="timeline" id="fast-forward-30" onclick="moveTracks(30)" title="Forward 30 seconds">⏩30s</button>
+    </div>
+
+    <div class="row timeline-row">
+      <span class="time" id="time-current">0:00</span>
+      <input type="range" id="timeline" min="0" max="108" value="0" oninput="moveTracksSlider(this.value)">
+      <span class="time" id="time-total">0:00</span>
+    </div>
+
+    <div id="Tracks"></div>
+    <div id="master-track">
+      <audio id="master-audio">
+      <source id="master-source" src="Tracks/With Metronome/Combinations/Audio 23 Ens 9 Allegretto Mix with met.mp3" type="audio/mp3">
+      Your browser does not support the audio element.
+    </audio>
+    </div>
+
+    <div id="track-container" class="tracks">
+      <div class="track">
+        <label for="mute-track1">Guitar 1</label>
+        <button id="mute-track1" onclick="toggleTrack(1, true)" title="Mute / unmute Guitar 1">🔊</button>
+      </div>
+      <div class="track">
+        <label for="mute-track2">Guitar 2</label>
+        <button id="mute-track2" onclick="toggleTrack(2, true)" title="Mute / unmute Guitar 2">🔊</button>
+      </div>
+      <div class="track">
+        <label for="mute-track3">Guitar 3</label>
+        <button id="mute-track3" onclick="toggleTrack(3, true)" title="Mute / unmute Guitar 3">🔊</button>
+      </div>
+      <div class="track">
+        <label for="mute-track4">Contra</label>
+        <button id="mute-track4" onclick="toggleTrack(4, true)" title="Mute / unmute Contra">🔊</button>
+      </div>
+      <div class="track">
+        <label for="mute-track5">Metronome</label>
+        <button id="mute-track5" onclick="toggleTrack(5, true)" title="Mute / unmute Metronome">🔊</button>
+      </div>
+    </div>
+
+    <div class="options">
+      <div class="row">
+        <button id="toggle-loop" onclick="toggleLoop()" title="Loop a section">🔁 Loop</button>
+        <label class="row speed" for="speed">
+          <span>Speed</span>
+          <input type="range" id="speed" value="100" min="50" max="100" oninput="changeSpeed(this.value)">
+          <span class="value" id="speed-value">100%</span>
+        </label>
+      </div>
+
+      <div id="loop-controls" hidden>
+        <label class="row" for="loop-start">
+          <span class="name">Start</span>
+          <input type="range" id="loop-start" value="0" min="0" max="108">
+          <span class="time" id="loop-start-value">0:00</span>
+        </label>
+        <label class="row" for="loop-end">
+          <span class="name">End</span>
+          <input type="range" id="loop-end" value="0" min="0" max="108">
+          <span class="time" id="loop-end-value">0:00</span>
+        </label>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="../../embed.js"></script>
+</body>
+</html>
