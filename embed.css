@@ -160,25 +160,26 @@ input[type="range"] {
   border-radius: var(--radius);
   padding: 8px 10px;
 }
+/* Each on its own line: speed, the loop button, then (when looping) the
+   loop's start and end. */
 #toggle-loop {
-  flex: none;
+  align-self: flex-start;
+  min-height: 34px;
+  padding: 2px 12px;
   background: #444;
 }
 #toggle-loop:hover { background: #555; }
 #toggle-loop.active { background: var(--green); }
 #toggle-loop.active:hover { background: var(--green-hover); }
 
-.speed { flex: 1; font-size: 0.9rem; }
-.speed > span:first-child { color: var(--muted); }
-
 #loop-controls:not([hidden]) {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-#loop-controls .name {
+.options .name {
   flex: none;
-  width: 2.6em;
+  width: 3em;
   font-size: 0.85rem;
   color: var(--muted);
 }

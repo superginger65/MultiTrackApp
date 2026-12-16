@@ -42,14 +42,13 @@
     </div>
 
     <div class="options">
-      <div class="row">
-        <button id="toggle-loop" onclick="toggleLoop()" title="Loop a section">🔁 Loop</button>
-        <label class="row speed" for="speed">
-          <span>Speed</span>
-          <input type="range" id="speed" value="100" min="50" max="100" oninput="changeSpeed(this.value)">
-          <span class="value" id="speed-value">100%</span>
-        </label>
-      </div>
+      <label class="row speed" for="speed">
+        <span class="name">Speed</span>
+        <input type="range" id="speed" value="100" min="50" max="100" oninput="changeSpeed(this.value)">
+        <span class="value" id="speed-value">100%</span>
+      </label>
+
+      <button id="toggle-loop" onclick="toggleLoop()" title="Loop a section">🔁 Loop</button>
 
       <div id="loop-controls" hidden>
         <label class="row" for="loop-start">

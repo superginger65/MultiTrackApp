@@ -90,14 +90,13 @@ ${trackCards}
     </div>
 ` : ""}
     <div class="options">
-      <div class="row">
-        <button id="toggle-loop" onclick="toggleLoop()" title="Loop a section">🔁 Loop</button>
-        <label class="row speed" for="speed">
-          <span>Speed</span>
-          ${speed}
-          <span class="value" id="speed-value">100%</span>
-        </label>
-      </div>
+      <label class="row speed" for="speed">
+        <span class="name">Speed</span>
+        ${speed}
+        <span class="value" id="speed-value">100%</span>
+      </label>
+
+      <button id="toggle-loop" onclick="toggleLoop()" title="Loop a section">🔁 Loop</button>
 
       <div id="loop-controls" hidden>
         <label class="row" for="loop-start">
