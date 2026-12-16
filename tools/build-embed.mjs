@@ -67,8 +67,6 @@ function build(dir) {
 </head>
 <body class="embed">
   <main class="player">
-    <h1>${title}</h1>
-
     <div class="transport">
       <button class="timeline" id="restart" onclick="restartTracks()" title="Back to the start">⏮︎</button>
       <button class="timeline play" id="master-play-pause" onclick="toggleMasterPlayPause()" title="Play / pause">⏵︎</button>
