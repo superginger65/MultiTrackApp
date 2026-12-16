@@ -71,11 +71,7 @@ function build(dir) {
 
     <div class="transport">
       <button class="timeline" id="restart" onclick="restartTracks()" title="Back to the start">⏮︎</button>
-      <button class="timeline" id="rewind-30" onclick="moveTracks(-30)" title="Back 30 seconds">⏪30s</button>
-      <button class="timeline" id="rewind-10" onclick="moveTracks(-10)" title="Back 10 seconds">⏪10s</button>
       <button class="timeline play" id="master-play-pause" onclick="toggleMasterPlayPause()" title="Play / pause">⏵︎</button>
-      <button class="timeline" id="fast-forward-10" onclick="moveTracks(10)" title="Forward 10 seconds">⏩10s</button>
-      <button class="timeline" id="fast-forward-30" onclick="moveTracks(30)" title="Forward 30 seconds">⏩30s</button>
     </div>
 
     <div class="row timeline-row">

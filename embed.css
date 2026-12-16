@@ -69,18 +69,21 @@ button.mute:hover { background: var(--red-hover); }
 
 /* ---- Transport -------------------------------------------------------- */
 
+/* Restart and play: two small buttons, centred on their own line; the
+   timeline goes below. */
 .transport {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
 }
 .transport button {
+  width: 56px;
+  min-height: 34px;
+  padding: 2px 0;
   background: var(--gold);
   color: var(--bg);
-  padding: 6px 0;
-  font-size: clamp(0.78rem, 3.4vw, 0.95rem);
-  white-space: nowrap;
-  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1;
 }
 .transport button:hover { background: var(--gold-hover); }
 .transport button.play { font-size: 1.25rem; }
@@ -133,7 +136,7 @@ input[type="range"] {
 .track label {
   flex: 1;
   min-width: 0;
-  font-weight: 600;
+  font-weight: 400;
   font-size: 0.9rem;
   white-space: nowrap;
   overflow: hidden;
