@@ -1,0 +1,171 @@
+/* Horizontal compact player (embed-bar.html), for a wide, short frame such
+   as a bar along the bottom of the ASF Portal's book view. On a wide frame
+   everything sits on one line; as the frame narrows, the controls wrap
+   onto a second (and third) line rather than shrinking. Turning the loop on
+   adds a line for its start and end. The side-panel version is embed.css. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --bg: #23272b;
+  --card: #2c3136;
+  --text: #f1f1f1;
+  --muted: #a9b0b6;
+  --green: #4caf50;
+  --green-hover: #388e3c;
+  --red: #f44336;
+  --red-hover: #d32f2f;
+  --gold: #aca066;
+  --gold-hover: #8c7b5a;
+  --radius: 8px;
+}
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 14px;
+  -webkit-text-size-adjust: 100%;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 12px;
+}
+
+/* ---- Buttons ---------------------------------------------------------- */
+
+button {
+  font: inherit;
+  color: #fff;
+  background: var(--green);
+  border: none;
+  border-radius: var(--radius);
+  min-height: 32px;
+  padding: 2px 10px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  touch-action: manipulation;
+}
+button:hover { background: var(--green-hover); }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+button.mute { background: var(--red); }
+button.mute:hover { background: var(--red-hover); }
+
+/* ---- Transport and timeline ----------------------------------------------- */
+
+.transport {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+.transport button {
+  width: 46px;
+  padding: 2px 0;
+  background: var(--gold);
+  color: var(--bg);
+  font-size: 1rem;
+}
+.transport button:hover { background: var(--gold-hover); }
+.transport button.play { font-size: 1.2rem; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* The timeline takes whatever room is left on its line. */
+.timeline-row { flex: 1 1 220px; }
+
+input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  height: 24px;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.time, .value {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  color: var(--muted);
+  min-width: 3em;
+  text-align: center;
+}
+
+/* ---- Tracks: small pills, name then mute button ------------------------------ */
+
+.tracks {
+  flex: 0 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 3px 3px 3px 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.track label {
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.track button {
+  flex: none;
+  width: 34px;
+  min-height: 28px;
+  padding: 0;
+  font-size: 1rem;
+}
+
+/* ---- Speed, loop -------------------------------------------------------- */
+
+.options {
+  flex: 0 1 300px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.speed { flex: 1; min-width: 150px; }
+.name {
+  flex: none;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+#toggle-loop {
+  flex: none;
+  background: #444;
+}
+#toggle-loop:hover { background: #555; }
+#toggle-loop.active { background: var(--green); }
+#toggle-loop.active:hover { background: var(--green-hover); }
+
+/* Its own line, start and end side by side (stacked when narrow). */
+#loop-controls:not([hidden]) {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+#loop-controls .row { flex: 1 1 220px; }
+#loop-controls .name { width: 2.6em; }
+
+#master-track, #Tracks { display: none; }

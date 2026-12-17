@@ -1,12 +1,16 @@
-// Builds embed.html — the compact version of each player, for showing inside
-// the ASF Portal's side panel — next to every player's index.html.
+// Builds the compact versions of each player, for embedding in the ASF Portal,
+// next to every player's index.html:
+//
+//   embed.html      tall and narrow, for the side panel beside the book
+//   embed-bar.html  wide and short, for a bar along the bottom of the book
 //
 //   node tools/build-embed.mjs
 //
-// index.html stays the full-screen version and is never changed. embed.html is
-// generated from it, so after adding or editing a player, run this again. It
-// keeps every element id and onclick from index.html, so the folder's app.js
-// works unchanged; the look comes from /embed.css and /embed.js.
+// index.html stays the full-screen version and is never changed. The compact
+// versions are generated from it, so after adding or editing a player, run
+// this again. They keep every element id and onclick from index.html, so the
+// folder's app.js works unchanged; the look comes from /embed.css or
+// /embed-bar.css, and /embed.js adds the readouts.
 
 import { readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -27,11 +31,9 @@ function inputTag(html, id, dir) {
   return tag.replace(/\s*style="width:\s*50%;?"/, "").replace(/\s*\/>$/, ">");
 }
 
-function build(dir) {
+/** What a player's index.html holds: its title, recording, tracks and sliders. */
+function parse(dir) {
   const html = readFileSync(join(dir, "index.html"), "utf8");
-
-  const title = one(html, /<h1>([^<]*)<\/h1>/, "title", dir)[1].trim();
-  const audio = one(html, /<audio id="master-audio"[\s\S]*?<\/audio>/, "master audio", dir)[0];
 
   const tracks = [...html.matchAll(/<label for="track(\d+)">([^<]*)<\/label>\s*<button id="mute-track\1"/g)].map(
     (m) => ({ n: m[1], label: m[2].trim().replace(/:$/, "") }),
@@ -42,12 +44,50 @@ function build(dir) {
     throw new Error(`${dir}: found ${tracks.length} track labels for ${buttons} mute buttons`);
   }
 
-  const timeline = inputTag(html, "timeline", dir);
-  const loopStart = inputTag(html, "loop-start", dir);
-  const loopEnd = inputTag(html, "loop-end", dir);
-  const speed = inputTag(html, "speed", dir);
+  return {
+    title: one(html, /<h1>([^<]*)<\/h1>/, "title", dir)[1].trim(),
+    audio: one(html, /<audio id="master-audio"[\s\S]*?<\/audio>/, "master audio", dir)[0],
+    tracks,
+    timeline: inputTag(html, "timeline", dir),
+    loopStart: inputTag(html, "loop-start", dir),
+    loopEnd: inputTag(html, "loop-end", dir),
+    speed: inputTag(html, "speed", dir),
+  };
+}
 
-  const trackCards = tracks
+// ---- Pieces both layouts share ---------------------------------------------
+
+function head(p, css) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${p.title} – Audio Player</title>
+  <!-- Compact version for embedding. Generated from index.html by tools/build-embed.mjs: edit index.html, then rebuild. -->
+  <link rel="stylesheet" href="../../${css}">
+</head>`;
+}
+
+const transport = `<div class="transport">
+      <button class="timeline" id="restart" onclick="restartTracks()" title="Back to the start">⏮︎</button>
+      <button class="timeline play" id="master-play-pause" onclick="toggleMasterPlayPause()" title="Play / pause">⏵︎</button>
+    </div>`;
+
+const timelineRow = (p) => `<div class="row timeline-row">
+      <span class="time" id="time-current">0:00</span>
+      ${p.timeline}
+      <span class="time" id="time-total">0:00</span>
+    </div>`;
+
+const audio = (p) => `<div id="Tracks"></div>
+    <div id="master-track">
+      ${p.audio}
+    </div>`;
+
+function tracks(p) {
+  if (!p.tracks.length) return "";
+  const cards = p.tracks
     .map(
       ({ n, label }) => `      <div class="track">
         <label for="mute-track${n}">${label}</label>
@@ -55,68 +95,93 @@ function build(dir) {
       </div>`,
     )
     .join("\n");
+  return `<div id="track-container" class="tracks">
+${cards}
+    </div>`;
+}
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title} – Audio Player</title>
-  <!-- Compact version for embedding. Generated from index.html by tools/build-embed.mjs: edit index.html, then rebuild. -->
-  <link rel="stylesheet" href="../../embed.css">
-</head>
-<body class="embed">
-  <main class="player">
-    <div class="transport">
-      <button class="timeline" id="restart" onclick="restartTracks()" title="Back to the start">⏮︎</button>
-      <button class="timeline play" id="master-play-pause" onclick="toggleMasterPlayPause()" title="Play / pause">⏵︎</button>
-    </div>
-
-    <div class="row timeline-row">
-      <span class="time" id="time-current">0:00</span>
-      ${timeline}
-      <span class="time" id="time-total">0:00</span>
-    </div>
-
-    <div id="Tracks"></div>
-    <div id="master-track">
-      ${audio}
-    </div>
-
-${tracks.length ? `    <div id="track-container" class="tracks">
-${trackCards}
-    </div>
-` : ""}
-    <div class="options">
-      <label class="row speed" for="speed">
+const speed = (p) => `<label class="row speed" for="speed">
         <span class="name">Speed</span>
-        ${speed}
+        ${p.speed}
         <span class="value" id="speed-value">100%</span>
-      </label>
+      </label>`;
 
-      <button id="toggle-loop" onclick="toggleLoop()" title="Loop a section">🔁 Loop</button>
+const loopButton = `<button id="toggle-loop" onclick="toggleLoop()" title="Loop a section">🔁 Loop</button>`;
 
-      <div id="loop-controls" hidden>
+const loopControls = (p) => `<div id="loop-controls" hidden>
         <label class="row" for="loop-start">
           <span class="name">Start</span>
-          ${loopStart}
+          ${p.loopStart}
           <span class="time" id="loop-start-value">0:00</span>
         </label>
         <label class="row" for="loop-end">
           <span class="name">End</span>
-          ${loopEnd}
+          ${p.loopEnd}
           <span class="time" id="loop-end-value">0:00</span>
         </label>
-      </div>
+      </div>`;
+
+const scripts = `<script src="app.js"></script>
+  <script src="../../embed.js"></script>`;
+
+// ---- Layouts ------------------------------------------------------------------
+
+/** Tall and narrow: the side panel. */
+function panelPage(p) {
+  return `${head(p, "embed.css")}
+<body class="embed">
+  <main class="player">
+    ${transport}
+
+    ${timelineRow(p)}
+
+    ${audio(p)}
+
+    ${tracks(p)}
+
+    <div class="options">
+      ${speed(p)}
+
+      ${loopButton}
+
+      ${loopControls(p)}
     </div>
   </main>
 
-  <script src="app.js"></script>
-  <script src="../../embed.js"></script>
+  ${scripts}
 </body>
 </html>
 `;
 }
+
+/** Wide and short: a bar along the bottom of the book. */
+function barPage(p) {
+  return `${head(p, "embed-bar.css")}
+<body class="embed-bar">
+  <main class="bar">
+    ${transport}
+
+    ${timelineRow(p)}
+
+    ${audio(p)}
+
+    ${tracks(p)}
+
+    <div class="options">
+      ${speed(p)}
+      ${loopButton}
+    </div>
+
+    ${loopControls(p)}
+  </main>
+
+  ${scripts}
+</body>
+</html>
+`;
+}
+
+// ---- Build ------------------------------------------------------------------
 
 let built = 0;
 const skipped = [];
@@ -133,9 +198,11 @@ for (const year of YEARS) {
       skipped.push(`${year}/${name.name}`);
       continue;
     }
-    writeFileSync(join(dir, "embed.html"), build(dir));
+    const p = parse(dir);
+    writeFileSync(join(dir, "embed.html"), panelPage(p));
+    writeFileSync(join(dir, "embed-bar.html"), barPage(p));
     built++;
   }
 }
-console.log(`Built ${built} embed.html files.`);
+console.log(`Built embed.html and embed-bar.html for ${built} players.`);
 if (skipped.length) console.log(`Skipped (not a standard player): ${skipped.join(", ")}`);
