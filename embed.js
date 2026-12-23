@@ -87,6 +87,7 @@
         loop: loop(),
         // Not while it is waiting for data or jumping, when the time stands still.
         playing: !audio.paused && !audio.seeking && audio.readyState > 2,
+        paused: audio.paused,
       },
     }, '*'); // Any page may embed the player, and this is nothing private.
   }
@@ -97,9 +98,21 @@
   loopStart?.addEventListener('input', report);
   loopEnd?.addEventListener('input', report);
 
+  // While a score is showing, the space bar plays and pauses, also when the
+  // last click was in here (when key presses come to this page, not the portal).
+  let spaceBar = false;
+  function onSpace(e) {
+    if (!spaceBar || e.code !== 'Space' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); // or it would also press the button clicked last
+    if (e.type === 'keydown' && !e.repeat) toggleMasterPlayPause();
+  }
+  window.addEventListener('keydown', onSpace, true);
+  window.addEventListener('keyup', onSpace, true);
+
   window.addEventListener('message', (e) => {
     const ask = e.source === window.parent && e.data && e.data.asfPlayerAsk;
     if (!ask) return;
+    if (typeof ask.spaceBar === 'boolean') spaceBar = ask.spaceBar;
     if (Number.isFinite(ask.time)) audio.currentTime = Math.max(0, ask.time);
     // app.js's own button, so that its icon stays right.
     if (typeof ask.play === 'boolean' && ask.play === audio.paused) toggleMasterPlayPause();
