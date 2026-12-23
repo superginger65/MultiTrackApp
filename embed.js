@@ -59,3 +59,36 @@
   loopButton.setAttribute('aria-pressed', 'false');
   showLoop();
 })();
+
+// Link to the ASF Portal, which shows the piece's score beside this player and
+// highlights each note as it sounds. This page tells the page it is embedded in
+// where the recording is, and does what that page asks (play, pause, go to a
+// time). Opened on its own it does nothing. The portal's side is
+// src/app/book/[slug]/player-link.ts; keep the two in step.
+(function () {
+  const audio = document.getElementById('master-audio');
+  if (!audio || window.parent === window) return;
+
+  function report() {
+    window.parent.postMessage({
+      asfPlayer: {
+        time: audio.currentTime,
+        rate: audio.playbackRate,
+        // Not while it is waiting for data or jumping, when the time stands still.
+        playing: !audio.paused && !audio.seeking && audio.readyState > 2,
+      },
+    }, '*'); // Any page may embed the player, and this is nothing private.
+  }
+  ['play', 'playing', 'pause', 'waiting', 'seeking', 'seeked', 'timeupdate', 'ratechange', 'loadedmetadata', 'ended']
+    .forEach((type) => audio.addEventListener(type, report));
+
+  window.addEventListener('message', (e) => {
+    const ask = e.source === window.parent && e.data && e.data.asfPlayerAsk;
+    if (!ask) return;
+    if (Number.isFinite(ask.time)) audio.currentTime = Math.max(0, ask.time);
+    // app.js's own button, so that its icon stays right.
+    if (typeof ask.play === 'boolean' && ask.play === audio.paused) toggleMasterPlayPause();
+    report();
+  });
+  report();
+})();
