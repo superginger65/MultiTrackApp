@@ -136,6 +136,8 @@ let track4Mute = false;
     
     // Adjust the playback speed
     masterTrack.playbackRate = speed;
+    // Muting a track loads another recording, which goes back to the default rate
+    masterTrack.defaultPlaybackRate = speed;
   }
   
 

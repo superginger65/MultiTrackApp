@@ -19,6 +19,9 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const YEARS = ["Year1", "Year2"];
 
+// Included by duets where Teacher and Teacher Strum are either/or.
+const teacherToggle = `<script src="../../teacher-toggle.js"></script>`;
+
 function one(html, re, what, dir) {
   const m = html.match(re);
   if (!m) throw new Error(`${dir}: no ${what}`);
@@ -52,6 +55,7 @@ function parse(dir) {
     loopStart: inputTag(html, "loop-start", dir),
     loopEnd: inputTag(html, "loop-end", dir),
     speed: inputTag(html, "speed", dir),
+    teacherToggle: html.includes(teacherToggle),
   };
 }
 
@@ -121,7 +125,8 @@ const loopControls = (p) => `<div id="loop-controls" hidden>
         </label>
       </div>`;
 
-const scripts = `<script src="app.js"></script>
+const scripts = (p) => `<script src="app.js"></script>${p.teacherToggle ? `
+  ${teacherToggle}` : ""}
   <script src="../../embed.js"></script>`;
 
 // ---- Layouts ------------------------------------------------------------------
@@ -148,7 +153,7 @@ function panelPage(p) {
     </div>
   </main>
 
-  ${scripts}
+  ${scripts(p)}
 </body>
 </html>
 `;
@@ -175,7 +180,7 @@ function barPage(p) {
     ${loopControls(p)}
   </main>
 
-  ${scripts}
+  ${scripts(p)}
 </body>
 </html>
 `;

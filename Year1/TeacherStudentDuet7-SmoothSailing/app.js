@@ -89,27 +89,27 @@ let track4Mute = false;
     } else if (!track1Mute && !track2Mute && track3Mute && !track4Mute) {
       trackToPlay = `Tracks/With Metronome/Combinations/Audio 8 Duet 7 Smooth Sailing Stud Teach with Met.mp3`;
     } else if (!track1Mute && !track2Mute && !track3Mute && track4Mute) {
-      trackToPlay = `Tracks/No Metronome/Combinations/Audio 8 Duet 7 Smooth Sailing Mix No Met.mp3`;
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 8 Duet 7 Smooth Sailing Mix no Met.mp3`;
     } else if (track1Mute && track2Mute && !track3Mute && !track4Mute) {
-      trackToPlay = `Tracks/With Metronome/Singles/Audio 8 Duet 7 Smooth Sailing Strum With Met.mp3`;
+      trackToPlay = `Tracks/With Metronome/Singles/Audio 8 Duet 7 Smooth Sailing Strum with Met.mp3`;
     } else if (!track1Mute && track2Mute && track3Mute && !track4Mute) {
       trackToPlay = `Tracks/With Metronome/Singles/Audio 8 Duet 7 Smooth Sailing Student with Met.mp3`;
     } else if (!track1Mute && !track2Mute && track3Mute && track4Mute) {
-      trackToPlay = `Tracks/No Metronome/Combinations/Audio 8 Duet 7 Smooth Sailing Stud Teach No Met.mp3`;
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 8 Duet 7 Smooth Sailing Stud Teach no Met.mp3`;
     } else if (track1Mute && !track2Mute && track3Mute && !track4Mute) {
       trackToPlay = `Tracks/With Metronome/Singles/Audio 8 Duet 7 Smooth Sailing Teacher with Met.mp3`;
     } else if (track1Mute && !track2Mute && !track3Mute && track4Mute) {
-      trackToPlay = `Tracks/No Metronome/Combinations/Audio 8 Duet 7 Smooth Sailing Teach Strum No Met.mp3`;
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 8 Duet 7 Smooth Sailing Teach Strum no Met.mp3`;
     } else if (!track1Mute && track2Mute && !track3Mute && track4Mute) {
-      trackToPlay = `Tracks/No Metronome/Combinations/Audio 8 Duet 7 Smooth Sailing Stud Strum No Met.mp3`;
+      trackToPlay = `Tracks/No Metronome/Combinations/Audio 8 Duet 7 Smooth Sailing Stud Strum no Met.mp3`;
     } else if (track1Mute && track2Mute && track3Mute && !track4Mute) {
       trackToPlay = `Tracks/With Metronome/Singles/Audio 8 Duet 7 Smooth Sailing Met with Met.mp3`;
     } else if (track1Mute && track2Mute && !track3Mute && track4Mute) {
-      trackToPlay = `Tracks/No Metronome/Singles/Audio 8 Duet 7 Smooth Sailing Strum No Met.mp3`;
+      trackToPlay = `Tracks/No Metronome/Singles/Audio 8 Duet 7 Smooth Sailing Strum no Met.mp3`;
     } else if (track1Mute && !track2Mute && track3Mute && track4Mute) {
-      trackToPlay = `Tracks/No Metronome/Singles/Audio 8 Duet 7 Smooth Sailing Teacher No Met.mp3`;
+      trackToPlay = `Tracks/No Metronome/Singles/Audio 8 Duet 7 Smooth Sailing Teacher no Met.mp3`;
     } else if (!track1Mute && track2Mute && track3Mute && track4Mute) {
-      trackToPlay = `Tracks/No Metronome/Singles/Audio 8 Duet 7 Smooth Sailing Student No Met.mp3`;
+      trackToPlay = `Tracks/No Metronome/Singles/Audio 8 Duet 7 Smooth Sailing Student no Met.mp3`;
     } else if (track1Mute && track2Mute && track3Mute && track4Mute) {
       toggleTrack(trackId, false);
       return;
@@ -136,6 +136,8 @@ let track4Mute = false;
     
     // Adjust the playback speed
     masterTrack.playbackRate = speed;
+    // Muting a track loads another recording, which goes back to the default rate
+    masterTrack.defaultPlaybackRate = speed;
   }
   
 
