@@ -69,11 +69,22 @@
   const audio = document.getElementById('master-audio');
   if (!audio || window.parent === window) return;
 
+  const loopControls = document.getElementById('loop-controls');
+  const loopStart = document.getElementById('loop-start');
+  const loopEnd = document.getElementById('loop-end');
+
+  // The section being looped, in seconds, so the score can go back in time for it.
+  function loop() {
+    if (!loopControls || loopControls.hidden) return null;
+    return { start: Number(loopStart.value), end: Number(loopEnd.value) };
+  }
+
   function report() {
     window.parent.postMessage({
       asfPlayer: {
         time: audio.currentTime,
         rate: audio.playbackRate,
+        loop: loop(),
         // Not while it is waiting for data or jumping, when the time stands still.
         playing: !audio.paused && !audio.seeking && audio.readyState > 2,
       },
@@ -81,6 +92,10 @@
   }
   ['play', 'playing', 'pause', 'waiting', 'seeking', 'seeked', 'timeupdate', 'ratechange', 'loadedmetadata', 'ended']
     .forEach((type) => audio.addEventListener(type, report));
+  // After the handlers above have set the loop.
+  document.getElementById('toggle-loop')?.addEventListener('click', report);
+  loopStart?.addEventListener('input', report);
+  loopEnd?.addEventListener('input', report);
 
   window.addEventListener('message', (e) => {
     const ask = e.source === window.parent && e.data && e.data.asfPlayerAsk;
