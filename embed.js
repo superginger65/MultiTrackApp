@@ -63,7 +63,7 @@
 // Link to the ASF Portal, which shows the piece's score beside this player and
 // highlights each note as it sounds. This page tells the page it is embedded in
 // where the recording is, and does what that page asks (play, pause, go to a
-// time). Opened on its own it does nothing. The portal's side is
+// time, loop a section). Opened on its own it does nothing. The portal's side is
 // src/app/book/[slug]/player-link.ts; keep the two in step.
 (function () {
   const audio = document.getElementById('master-audio');
@@ -72,6 +72,7 @@
   const loopControls = document.getElementById('loop-controls');
   const loopStart = document.getElementById('loop-start');
   const loopEnd = document.getElementById('loop-end');
+  const loopButton = document.getElementById('toggle-loop');
 
   // The section being looped, in seconds, so the score can go back in time for it.
   function loop() {
@@ -85,6 +86,8 @@
         time: audio.currentTime,
         rate: audio.playbackRate,
         loop: loop(),
+        // Whether it can be asked to loop a section.
+        canLoop: !!(loopControls && loopStart && loopEnd && loopButton),
         // Not while it is waiting for data or jumping, when the time stands still.
         playing: !audio.paused && !audio.seeking && audio.readyState > 2,
         paused: audio.paused,
@@ -94,9 +97,66 @@
   ['play', 'playing', 'pause', 'waiting', 'seeking', 'seeked', 'timeupdate', 'ratechange', 'loadedmetadata', 'ended']
     .forEach((type) => audio.addEventListener(type, report));
   // After the handlers above have set the loop.
-  document.getElementById('toggle-loop')?.addEventListener('click', report);
+  loopButton?.addEventListener('click', report);
   loopStart?.addEventListener('input', report);
   loopEnd?.addEventListener('input', report);
+
+  // Loops a section ({ start, end } in seconds), or stops looping (null).
+  function setLoop(section) {
+    if (!loopControls || !loopStart || !loopEnd || !loopButton) return;
+    if (!section) {
+      if (!loopControls.hidden) loopButton.click();
+      return;
+    }
+    const start = Math.max(0, Number(section.start));
+    let end = Number(section.end);
+    // Go back just before the recording is over, or the player would stop there.
+    if (audio.duration > 0) end = Math.min(end, audio.duration - 0.05);
+    if (!(end > start)) return;
+    for (const slider of [loopStart, loopEnd]) {
+      slider.step = 'any'; // Whole seconds are too coarse for single notes.
+      if (audio.duration > Number(slider.max)) slider.max = audio.duration;
+    }
+    loopStart.value = start;
+    loopEnd.value = end;
+    if (loopControls.hidden) loopButton.click();
+    else for (const slider of [loopStart, loopEnd]) slider.dispatchEvent(new Event('input'));
+  }
+
+  // app.js only looks for the end of the loop on timeupdate, about four times a
+  // second, which lets the next notes be heard. So go back at the moment itself,
+  // or rather a little sooner: the sound takes a moment to start again, and each
+  // time round would come in late. How long it takes is measured each time.
+  let loopTimer = 0;
+  let restart = 0.06; // seconds
+  let wentBack = null;
+  function goBack(start) {
+    wentBack = { at: performance.now(), start };
+    audio.currentTime = start;
+  }
+  audio.addEventListener('timeupdate', () => {
+    if (!wentBack || audio.seeking || audio.paused || audio.currentTime <= wentBack.start) return;
+    const played = (audio.currentTime - wentBack.start) / audio.playbackRate;
+    const took = (performance.now() - wentBack.at) / 1000 - played;
+    wentBack = null;
+    // A longer wait was for something else, such as loading.
+    if (took >= 0 && took < 0.3) restart = Math.min(0.15, (restart + took) / 2);
+  });
+  audio.addEventListener('pause', () => { wentBack = null; });
+  function timeLoop() {
+    clearTimeout(loopTimer);
+    const section = loop();
+    if (!section || section.end <= section.start || audio.paused || audio.seeking) return;
+    // Not so much sooner that a very short loop is lost.
+    const sooner = Math.min(restart, (section.end - section.start) / audio.playbackRate / 4);
+    const left = (section.end - audio.currentTime) / audio.playbackRate - sooner;
+    if (left > 1) return; // There will be another timeupdate before then.
+    if (left <= 0.005) goBack(section.start);
+    else loopTimer = setTimeout(timeLoop, left * 1000);
+  }
+  ['timeupdate', 'playing', 'seeked', 'ratechange', 'pause'].forEach((type) => audio.addEventListener(type, timeLoop));
+  loopStart?.addEventListener('input', timeLoop);
+  loopEnd?.addEventListener('input', timeLoop);
 
   // While a score is showing, the space bar plays and pauses, also when the
   // last click was in here (when key presses come to this page, not the portal).
@@ -113,6 +173,7 @@
     const ask = e.source === window.parent && e.data && e.data.asfPlayerAsk;
     if (!ask) return;
     if (typeof ask.spaceBar === 'boolean') spaceBar = ask.spaceBar;
+    if (ask.loop !== undefined) setLoop(ask.loop);
     if (Number.isFinite(ask.time)) audio.currentTime = Math.max(0, ask.time);
     // app.js's own button, so that its icon stays right.
     if (typeof ask.play === 'boolean' && ask.play === audio.paused) toggleMasterPlayPause();
